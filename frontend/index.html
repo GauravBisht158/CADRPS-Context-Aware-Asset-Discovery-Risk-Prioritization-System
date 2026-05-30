@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SENTINEL — Security Network Threat Intelligence Layer</title>
+  <meta name="description" content="SENTINEL is an enterprise-grade asset discovery and risk prioritization platform for security operations teams." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6l-8-4z" fill="currentColor" opacity="0.15"/>
+          <path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6l-8-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">SENTINEL</span>
+        <span class="brand-sub">v2.1.0</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">OVERVIEW</div>
+      <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="assets" id="nav-assets">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+        <span>Assets</span>
+        <span class="nav-badge" id="assets-count">—</span>
+      </a>
+      <a href="#" class="nav-item" data-page="findings" id="nav-findings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/>
+        </svg>
+        <span>Findings</span>
+        <span class="nav-badge danger" id="findings-count">—</span>
+      </a>
+      <a href="#" class="nav-item" data-page="alerts" id="nav-alerts">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span>Alerts</span>
+        <span class="nav-badge critical" id="alerts-count">—</span>
+      </a>
+
+      <div class="nav-section-label" style="margin-top:24px">OPERATIONS</div>
+      <a href="#" class="nav-item" data-page="scan" id="nav-scan">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <span>Network Scan</span>
+      </a>
+      <a href="#" class="nav-item" data-page="recommendations" id="nav-recommendations">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>Recommendations</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-dot" id="api-status-dot"></div>
+      <span class="status-label" id="api-status-text">Checking…</span>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ───────────────────────────────────────────── -->
+  <main class="main" id="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+        <span class="page-subtitle" id="page-subtitle">Security overview and key metrics</span>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="text" placeholder="Search assets, findings…" id="global-search" />
+        </div>
+        <button class="btn-icon" title="Refresh" id="refresh-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Views -->
+    <div class="page-content">
+
+      <!-- ── DASHBOARD PAGE ─── -->
+      <section class="page" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-assets">—</div>
+              <div class="stat-label">Total Assets</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon yellow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-findings">—</div>
+              <div class="stat-label">Open Findings</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-critical">—</div>
+              <div class="stat-label">Critical Alerts</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-avg-risk">—</div>
+              <div class="stat-label">Avg Risk Score</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Risk Distribution -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Risk Distribution</span>
+            </div>
+            <div class="risk-bars" id="risk-bars">
+              <div class="skeleton-line" style="height:48px;margin-bottom:10px"></div>
+              <div class="skeleton-line" style="height:48px;margin-bottom:10px"></div>
+              <div class="skeleton-line" style="height:48px;margin-bottom:10px"></div>
+              <div class="skeleton-line" style="height:48px"></div>
+            </div>
+          </div>
+
+          <!-- Top Risky Assets -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Top Risky Assets</span>
+              <a href="#" class="card-link" data-page="assets">View all →</a>
+            </div>
+            <div class="mini-table" id="top-assets-list">
+              <div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div>
+            </div>
+          </div>
+
+          <!-- Severity Breakdown -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Severity Breakdown</span>
+            </div>
+            <div class="donut-wrap">
+              <canvas id="sev-donut" width="180" height="180"></canvas>
+              <div class="donut-legend" id="donut-legend"></div>
+            </div>
+          </div>
+
+          <!-- Recent Scans -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Recent Scans</span>
+              <a href="#" class="card-link" data-page="scan">New scan →</a>
+            </div>
+            <div class="mini-table" id="recent-scans-list">
+              <div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── ASSETS PAGE ─── -->
+      <section class="page hidden" id="page-assets">
+        <div class="toolbar">
+          <input type="text" class="filter-input" placeholder="Filter by IP or hostname…" id="assets-filter" />
+          <select class="filter-select" id="assets-type-filter">
+            <option value="">All Types</option>
+            <option value="web_server">Web Server</option>
+            <option value="db_server">DB Server</option>
+            <option value="endpoint">Endpoint</option>
+            <option value="router">Router</option>
+            <option value="firewall">Firewall</option>
+            <option value="unknown">Unknown</option>
+          </select>
+          <select class="filter-select" id="assets-risk-filter">
+            <option value="">All Risk Levels</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+          <button class="btn-primary" id="add-asset-btn">+ Add Asset</button>
+        </div>
+        <div class="card no-pad">
+          <table class="data-table" id="assets-table">
+            <thead>
+              <tr>
+                <th>IP Address</th>
+                <th>Hostname</th>
+                <th>Type</th>
+                <th>Environment</th>
+                <th>Owner</th>
+                <th>Risk Score</th>
+                <th>Risk Level</th>
+                <th>Last Scanned</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="assets-tbody">
+              <tr><td colspan="9" class="loading-row">Loading assets…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── FINDINGS PAGE ─── -->
+      <section class="page hidden" id="page-findings">
+        <div class="toolbar">
+          <select class="filter-select" id="findings-severity-filter">
+            <option value="">All Severities</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+            <option value="info">Info</option>
+          </select>
+          <select class="filter-select" id="findings-status-filter">
+            <option value="open">Open</option>
+            <option value="">All Statuses</option>
+            <option value="resolved">Resolved</option>
+            <option value="accepted">Accepted</option>
+          </select>
+        </div>
+        <div class="card no-pad">
+          <table class="data-table" id="findings-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Severity</th>
+                <th>CVSS</th>
+                <th>Category</th>
+                <th>Asset</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="findings-tbody">
+              <tr><td colspan="8" class="loading-row">Loading findings…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── ALERTS PAGE ─── -->
+      <section class="page hidden" id="page-alerts">
+        <div class="alerts-list" id="alerts-list">
+          <div class="skeleton-line" style="height:80px;margin-bottom:10px"></div>
+          <div class="skeleton-line" style="height:80px;margin-bottom:10px"></div>
+          <div class="skeleton-line" style="height:80px"></div>
+        </div>
+      </section>
+
+      <!-- ── SCAN PAGE ─── -->
+      <section class="page hidden" id="page-scan">
+        <div class="two-col">
+          <div class="card scan-form-card">
+            <div class="card-head"><span class="card-title">Initiate Network Scan</span></div>
+            <div class="form-group">
+              <label class="form-label">Target <span class="form-hint">IP, hostname, or CIDR range</span></label>
+              <input type="text" class="form-input" id="scan-target" placeholder="e.g. 192.168.1.0/24 or 10.0.0.1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Scan Type</label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="scan-type" value="quick" /> Quick
+                  <span class="radio-hint">Top 100 ports</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="scan-type" value="basic" checked /> Basic
+                  <span class="radio-hint">Top 1000 ports</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="scan-type" value="full" /> Full
+                  <span class="radio-hint">All ports + version detection</span>
+                </label>
+              </div>
+            </div>
+            <button class="btn-primary btn-full" id="start-scan-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              Start Scan
+            </button>
+            <div class="scan-result hidden" id="scan-result"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Scan History</span></div>
+            <div id="scan-history-list">
+              <div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── RECOMMENDATIONS PAGE ─── -->
+      <section class="page hidden" id="page-recommendations">
+        <div class="card no-pad">
+          <table class="data-table" id="recs-table">
+            <thead>
+              <tr>
+                <th>Asset IP</th>
+                <th>Action</th>
+                <th>Priority</th>
+                <th>Category</th>
+                <th>Risk Score</th>
+              </tr>
+            </thead>
+            <tbody id="recs-tbody">
+              <tr><td colspan="5" class="loading-row">Loading recommendations…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ── Asset Detail Drawer ─────────────────────────────────────── -->
+  <div class="drawer-overlay hidden" id="drawer-overlay"></div>
+  <aside class="drawer hidden" id="asset-drawer">
+    <div class="drawer-head">
+      <div>
+        <h2 class="drawer-title" id="drawer-asset-ip">—</h2>
+        <span class="drawer-sub" id="drawer-asset-type">—</span>
+      </div>
+      <button class="btn-icon" id="close-drawer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body">Loading…</div>
+  </aside>
+
+  <!-- ── Add Asset Modal ─────────────────────────────────────────── -->
+  <div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Add New Asset</h3>
+        <button class="btn-icon" id="close-modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">IP Address *</label><input type="text" class="form-input" id="new-ip" placeholder="192.168.1.10" /></div>
+          <div class="form-group"><label class="form-label">Hostname</label><input type="text" class="form-input" id="new-hostname" placeholder="web-server-01" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Asset Type</label>
+            <select class="form-input" id="new-type">
+              <option value="unknown">Unknown</option>
+              <option value="web_server">Web Server</option>
+              <option value="db_server">DB Server</option>
+              <option value="endpoint">Endpoint</option>
+              <option value="router">Router</option>
+              <option value="firewall">Firewall</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Criticality</label>
+            <select class="form-input" id="new-criticality">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Environment</label>
+            <select class="form-input" id="new-environment">
+              <option value="production" selected>Production</option>
+              <option value="staging">Staging</option>
+              <option value="development">Development</option>
+              <option value="lab">Lab</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Owner</label><input type="text" class="form-input" id="new-owner" placeholder="security-team" /></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" id="cancel-modal">Cancel</button>
+        <button class="btn-primary" id="save-asset-btn">Save Asset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
